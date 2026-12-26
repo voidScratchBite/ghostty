@@ -16,22 +16,32 @@ Install the required build tools and GTK4/X11 dependencies from `pkgsrc` (alongs
 * `devel/blueprint-compiler` *(Note: version check is bypassed in `src/apprt/gtk/build/blueprint.zig`)*
 * `misc/xdg-utils` (optional, for `xdg-open` URL handling)
 
-### 2. Local `libxev` Checkout
-`build.zig.zon` points `.libxev` to a sibling directory (`../libxev`) rather than fetching upstream over HTTPS:
+### 2. Clone Both Repositories Side-by-Side
+`build.zig.zon` points `.libxev` to a sibling directory (`../libxev`) rather than fetching upstream over HTTPS. Clone both [`voidscratchbite/ghostty`](https://github.com/voidscratchbite/ghostty) and [`voidscratchbite/libxev`](https://github.com/voidscratchbite/libxev) (which adds NetBSD `pipe2` `AsyncPipe` support) into the same parent directory, such as `~/Projects`:
 
 ```sh
-# Expected directory layout:
-# ├── ghostty/   (checked out to the netbsd_build branch)
-# └── libxev/    (patched with NetBSD pipe2 AsyncPipe support)
+mkdir -p ~/Projects
+cd ~/Projects
+git clone -b netbsd_build https://github.com/voidscratchbite/ghostty
+git clone -b netbsd_build https://github.com/voidscratchbite/libxev
 ```
 
-Ensure `../libxev` is present and contains your NetBSD event-loop compatibility patches before building.
+*(Both repositories set `netbsd_build` as their default branch, so `git clone` without `-b` will also check out `netbsd_build` automatically.)*
+
+Your directory layout should look like this:
+
+```text
+~/Projects/
+├── ghostty/   (checked out to the netbsd_build branch)
+└── libxev/    (checked out to the netbsd_build branch)
+```
 
 ## Building & Installing
 
-1. **Switch to the NetBSD build branch:**
+1. **Enter the `ghostty` repository (and verify you are on `netbsd_build`):**
 
 ```sh
+cd ~/Projects/ghostty
 git checkout netbsd_build
 ```
 
@@ -82,3 +92,4 @@ exec env \
 * **Mesa `llvmpipe` Crashes:** If OpenGL/Mesa still triggers `llvmpipe` JIT crashes on your hardware, prepend `GALLIUM_DRIVER=softpipe` to the launch command.
 * **Base System `vi` / `ksh` Terminfo:** NetBSD base utilities link against `libterminfo` (`.cdb` format) rather than `pkgsrc` ncurses (`~/.local/share/terminfo`). If `/usr/bin/vi` complains about `xterm-ghostty`, either compile a `.cdb` entry with NetBSD's `tic` or run with `TERM=xterm-256color`.
 * **Minor Branch Cleanup:** In `src/os/desktop.zig` line 44, `.linux, .freebsd, .linux` contains a duplicate `.linux` tag that can be updated to `.linux, .freebsd, .netbsd`.
+
