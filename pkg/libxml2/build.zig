@@ -52,6 +52,11 @@ pub fn build(b: *std.Build) !void {
         "-DLIBXML_AUTOMATA_ENABLED=1",
         "-DWITHOUT_TRIO=1",
     });
+
+    if (target.result.os.tag == .netbsd) {
+        try flags.append(b.allocator, "-fPIC");
+    }
+
     if (target.result.os.tag != .windows) {
         try flags.appendSlice(b.allocator, &.{
             "-DHAVE_ARPA_INET_H=1",

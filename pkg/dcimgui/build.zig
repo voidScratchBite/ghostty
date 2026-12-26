@@ -84,7 +84,7 @@ pub fn build(b: *std.Build) !void {
             "-fno-sanitize-trap=undefined",
         });
     }
-    if (target.result.os.tag == .freebsd or target.result.abi == .musl) {
+    if (target.result.os.tag == .netbsd or target.result.os.tag == .freebsd or target.result.abi == .musl) {
         try all_flags.append(b.allocator, "-fPIC");
     }
 

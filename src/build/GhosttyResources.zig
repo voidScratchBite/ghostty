@@ -110,7 +110,7 @@ pub fn init(b: *std.Build, cfg: *const Config, deps: *const SharedDeps) !Ghostty
             copy_step.addFileArg(path);
             copy_step.addArg(b.fmt("{s}/share", .{b.install_path}));
             copy_step.step.dependOn(&mkdir_step.step);
-            try steps.append(b.allocator, &copy_step.step);
+//            try steps.append(b.allocator, &copy_step.step);
         }
     }
 

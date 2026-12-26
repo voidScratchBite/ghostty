@@ -40,7 +40,7 @@ pub fn open(
             .unknown, .osc8 => unreachable,
         },
         .ios => return error.Unimplemented,
-        else => @compileError("unsupported OS"),
+        else => .{ .argv = &.{ "xdg-open", url } },
     };
     // Ignore anything from stdout. This must be set before spawning the
     // process.

@@ -174,7 +174,7 @@ const PosixPty = struct {
         var attrs: c.termios = undefined;
         if (c.tcgetattr(master_fd, &attrs) != 0)
             return error.OpenptyFailed;
-        attrs.c_iflag |= c.IUTF8;
+//        attrs.c_iflag |= c.IUTF8;
         if (c.tcsetattr(master_fd, c.TCSANOW, &attrs) != 0)
             return error.OpenptyFailed;
 

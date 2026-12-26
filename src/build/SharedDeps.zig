@@ -201,6 +201,7 @@ pub fn add(
     // C imports needed to manage/create PTYs
     switch (target.result.os.tag) {
         .freebsd,
+        .netbsd,
         .linux,
         .macos,
         => {
@@ -479,7 +480,7 @@ pub fn add(
         .flags = if (step.rootModuleTarget().abi == .msvc)
             &.{ "-fno-sanitize=undefined", "-fno-sanitize-trap=undefined" }
         else
-            &.{},
+            &.{ "-fPIC" },
     });
     if (step.rootModuleTarget().os.tag == .linux) {
         step.root_module.addIncludePath(b.path("src/apprt/gtk"));

@@ -197,6 +197,10 @@ fn buildLib(b: *std.Build, options: anytype) !*std.Build.Step.Compile {
         "-fno-sanitize-trap=undefined",
     });
 
+        if (target.result.os.tag == .netbsd) {
+            try flags.appendSlice(b.allocator, &.{ "-fPIC" });
+        }
+
     switch (target.result.ptrBitWidth()) {
         32 => try flags.appendSlice(b.allocator, &.{
             "-DSIZEOF_VOID_P=4",

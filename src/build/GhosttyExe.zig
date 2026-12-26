@@ -26,6 +26,8 @@ pub fn init(b: *std.Build, cfg: *const Config, deps: *const SharedDeps) !Ghostty
     });
     const install_step = b.addInstallArtifact(exe, .{});
 
+    exe.root_module.addObjectFile(.{ .cwd_relative = "/usr/lib/librt.so" });
+
     // Set PIE if requested
     if (cfg.pie) exe.pie = true;
 

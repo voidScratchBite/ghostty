@@ -89,7 +89,7 @@ pub fn build(b: *std.Build) !void {
         "-fno-sanitize-trap=undefined",
     });
 
-    if (target.result.os.tag == .freebsd or target.result.os.tag == .linux) {
+    if (target.result.os.tag == .netbsd or target.result.os.tag == .freebsd or target.result.os.tag == .linux) {
         try flags.append(b.allocator, "-fPIC");
         lib.root_module.pic = true;
     }

@@ -200,6 +200,10 @@ const HarfBuzzC = struct {
             });
         }
 
+        if (self.options.target.result.os.tag == .netbsd) {
+            try flag_builder.appendSlice(self.builder.allocator, &.{ "-fPIC" });
+        }
+
         // Freetype flags/non-system include paths
         if (self.options.freetype != null) {
             try flag_builder.appendSlice(self.builder.allocator, &.{
@@ -217,6 +221,7 @@ const HarfBuzzC = struct {
         if (self.options.coretext) {
             try flag_builder.appendSlice(self.builder.allocator, &.{"-DHAVE_CORETEXT=1"});
         }
+
 
         return flag_builder.items;
     }

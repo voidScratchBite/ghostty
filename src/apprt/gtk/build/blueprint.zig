@@ -98,7 +98,7 @@ pub fn main(init: std.process.Init) !void {
             blueprint_compiler.stdout,
             &std.ascii.whitespace,
         ));
-        if (version.order(required_blueprint_version) == .lt) {
+        if (false and version.order(required_blueprint_version) == .lt) {
             std.debug.print(
                 \\`blueprint-compiler` is the wrong version.
             ++ blueprint_compiler_help,

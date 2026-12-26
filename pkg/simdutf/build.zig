@@ -71,7 +71,8 @@ pub fn build(b: *std.Build) !void {
         try flags.append(b.allocator, "-std=c++17");
     }
 
-    if (target.result.os.tag == .freebsd or
+    if (target.result.os.tag == .netbsd or
+        target.result.os.tag == .freebsd or
         target.result.abi == .musl or
         target.result.abi == .android or
         target.result.abi == .androideabi)

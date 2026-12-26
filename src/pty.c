@@ -5,6 +5,14 @@
   #include <stdlib.h> // ptsname_r
   #include <unistd.h> // tcgetpgrp
 
+#elif defined(__NetBSD__)
+
+  #include <termios.h> // ioctl and constants
+  #include <util.h> // openpty
+  #include <stdlib.h> // ptsname_r
+  #include <unistd.h> // tcgetpgrp
+  #include <sys/ioctl.h>
+
 #elif defined(__linux__)
 
   #define _GNU_SOURCE // ptsname_r

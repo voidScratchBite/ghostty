@@ -18,6 +18,7 @@ pub fn build(b: *std.Build) !void {
         try apple_sdk.addPaths(b, lib);
     }
 
+
     if (b.lazyDependency("zlib", .{})) |upstream| {
         lib.root_module.addIncludePath(upstream.path(""));
         lib.installHeadersDirectory(
@@ -28,6 +29,9 @@ pub fn build(b: *std.Build) !void {
 
         var flags: std.ArrayList([]const u8) = .empty;
         defer flags.deinit(b.allocator);
+        if (target.result.os.tag == .netbsd) {
+            try flags.append(b.allocator, "-fPIC");
+        }
         try flags.appendSlice(b.allocator, &.{
             "-DHAVE_SYS_TYPES_H",
             "-DHAVE_STDINT_H",

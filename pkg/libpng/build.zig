@@ -60,6 +60,10 @@ pub fn build(b: *std.Build) !void {
             });
         }
 
+        if (target.result.os.tag == .netbsd) {
+            try flags.appendSlice(b.allocator, &.{"-fPIC",});
+        }
+
         lib.root_module.addCSourceFiles(.{
             .root = upstream.path(""),
             .files = srcs,

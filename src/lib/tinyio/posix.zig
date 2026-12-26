@@ -297,7 +297,7 @@ pub fn fileRealPath(
 
 fn realPathFd(fd: posix.fd_t, out_buffer: []u8) File.RealPathError!usize {
     switch (builtin.os.tag) {
-        .dragonfly, .driverkit, .ios, .maccatalyst, .macos, .tvos, .visionos, .watchos => {
+        .dragonfly, .driverkit, .ios, .maccatalyst, .macos, .tvos, .visionos, .watchos, .netbsd => {
             var sufficient_buffer: [posix.PATH_MAX]u8 = undefined;
             @memset(&sufficient_buffer, 0);
             while (true) {

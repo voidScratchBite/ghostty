@@ -94,6 +94,9 @@ fn buildLib(b: *std.Build, options: anytype) !*std.Build.Step.Compile {
 
         var flags: std.ArrayList([]const u8) = .empty;
         defer flags.deinit(b.allocator);
+        if (t.os.tag == .netbsd) {
+        try flags.appendSlice(b.allocator, &.{ "-fPIC" });
+        }
         if (target.result.abi == .msvc) {
             try flags.appendSlice(b.allocator, &.{
                 "-fno-sanitize=undefined",
