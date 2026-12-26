@@ -1,3 +1,7 @@
+> [!IMPORTANT]
+> **NetBSD Port Fork:** This fork targets **NetBSD 11** with Zig 0.16 on the `netbsd_build` branch.
+> See **[README.NetBSD.md](README.NetBSD.md)** for `pkgsrc` dependencies, build steps, and runtime environment variables.
+
 <!-- LOGO -->
 <h1>
 <p align="center">
