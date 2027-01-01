@@ -31,7 +31,7 @@ fn homeUnix(io: std.Io, environ_map: *const std.process.Environ.Map, buf: []u8) 
     }
 
     // On macOS: [NSFileManager defaultManager].homeDirectoryForCurrentUser.path
-    if (builtin.os.tag == .macos) {
+    if (builtin.target.os.tag == .macos) {
         const NSFileManager = objc.getClass("NSFileManager").?;
         const manager = NSFileManager.msgSend(objc.Object, objc.sel("defaultManager"), .{});
         const homeURL = manager.getProperty(objc.Object, "homeDirectoryForCurrentUser");
@@ -137,7 +137,7 @@ fn expandHomeUnix(
 }
 
 test "expandHomeUnix" {
-    if (builtin.os.tag == .windows) return error.SkipZigTest;
+    if (builtin.target.os.tag == .windows) return error.SkipZigTest;
 
     const testing = std.testing;
     const io = testing.io;
