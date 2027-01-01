@@ -17,13 +17,13 @@ Install the required build tools and GTK4/X11 dependencies from `pkgsrc` (alongs
 * `misc/xdg-utils` (optional, for `xdg-open` URL handling)
 
 ### 2. Clone Both Repositories Side-by-Side
-`build.zig.zon` points `.libxev` to a sibling directory (`../libxev`) rather than fetching upstream over HTTPS. Clone both [`voidscratchbite/ghostty`](https://github.com/voidscratchbite/ghostty) and [`voidscratchbite/libxev`](https://github.com/voidscratchbite/libxev) (which adds NetBSD `pipe2` `AsyncPipe` support) into the same parent directory, such as `~/Projects`:
+`build.zig.zon` points `.libxev` to a sibling directory (`../libxev`) rather than fetching upstream over HTTPS. Clone both [`voidscratchbite/ghostty`](https://github.com) and [`voidscratchbite/libxev`](https://github.com) (which adds NetBSD `pipe2` `AsyncPipe` support) into the same parent directory, such as `~/Projects`:
 
 ```sh
 mkdir -p ~/Projects
 cd ~/Projects
-git clone -b netbsd_build https://github.com/voidscratchbite/ghostty
-git clone -b netbsd_build https://github.com/voidscratchbite/libxev
+git clone -b netbsd_build https://github.com
+git clone -b netbsd_build https://github.com
 ```
 
 *(Both repositories set `netbsd_build` as their default branch, so `git clone` without `-b` will also check out `netbsd_build` automatically.)*
@@ -77,11 +77,14 @@ exec env \
 
 ### Why These Environment Variables Are Needed
 * **`GTK_THEME=Adwaita`:** Ensures consistent GTK4 widget styling when running outside a full GNOME session.
-* **`GSK_RENDERER=cairo`:** Avoids GTK4 OpenGL/Vulkan shader crashes on NetBSD X11 setups.
+* **`GSK_RENDERER=cairo`:** Avoids GTK4 `gskgputexture` OpenGL/Vulkan shader crashes on NetBSD X11/`amdgpu` setups while keeping Ghostty's own terminal canvas hardware-accelerated via OpenGL 4.5.
 * **`GHOSTTY_RESOURCES_DIR="\$HOME/.local/share/ghostty"`:** Points Ghostty to its installed shell integration scripts, themes, and resources inside `~/.local/share/ghostty`.
 
 ## Summary of NetBSD Port Changes
 
+* **OpenGL / EGL (`amdgpu` & `llvmpipe`) Support:**
+  * Added a `dlsym(RTLD_DEFAULT, ...)` fallback in `pkg/opengl/egl.zig` (`getProcAddress`) for OpenGL 1.0/1.1 core entry points (such as `glFinish` and `glReadPixels`) where NetBSD's `eglGetProcAddress` returns `NULL`.
+  * Guarded DMA-BUF frame export in `src/renderer/OpenGL.zig` (`present`) by checking `eglQueryString(..., EGL_EXTENSIONS)` for `"EGL_MESA_image_dma_buf_export"`, avoiding null-pointer dispatch crashes on `amdgpu` and `llvmpipe` while preserving zero-copy DMA-BUF presentation on Intel (`i915drmkms`).
 * **Position-Independent Code (`-fPIC`):** Enabled `-fPIC` across bundled C/C++ dependencies (`dcimgui`, `fontconfig`, `freetype`, `glslang`, `harfbuzz`, `highway`, `libpng`, `libxml2`, `oniguruma`, `simdutf`, `spirv-cross`, `zlib`, and `SharedDeps.zig`) for `.netbsd` targets.
 * **System Libraries & Headers:** Linked `/usr/lib/librt.so` in `GhosttyExe.zig` (for `shm_open`) and included `<util.h>` / `<termios.h>` / `<sys/ioctl.h>` in `src/pty.c` for NetBSD `openpty`.
 * **OS & PTY Platform Branches:** Added `.netbsd` handling for `dup2` file descriptor setup (`src/Command.zig`), `realPathFd` (`src/lib/tinyio/posix.zig`), XKB keycode mapping (`src/input/keycodes.zig`), home directory resolution (`src/os/homedir.zig`), `xdg-open` fallback (`src/os/open.zig`), and omitted Linux-specific `IUTF8` termios flag (`src/pty.zig`).
@@ -89,7 +92,7 @@ exec env \
 
 ## Known Caveats
 
-* **Mesa `llvmpipe` Crashes:** If OpenGL/Mesa still triggers `llvmpipe` JIT crashes on your hardware, prepend `GALLIUM_DRIVER=softpipe` to the launch command.
+* **Mesa `llvmpipe` Crashes:** If software rendering triggers `llvmpipe` JIT crashes on your hardware, prepend `GALLIUM_DRIVER=softpipe` to the launch command.
 * **Base System `vi` / `ksh` Terminfo:** NetBSD base utilities link against `libterminfo` (`.cdb` format) rather than `pkgsrc` ncurses (`~/.local/share/terminfo`). If `/usr/bin/vi` complains about `xterm-ghostty`, either compile a `.cdb` entry with NetBSD's `tic` or run with `TERM=xterm-256color`.
 * **Minor Branch Cleanup:** In `src/os/desktop.zig` line 44, `.linux, .freebsd, .linux` contains a duplicate `.linux` tag that can be updated to `.linux, .freebsd, .netbsd`.
 

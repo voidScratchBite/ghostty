@@ -18,7 +18,10 @@ pub fn load() error{EglInitFailed}!void {
 
 /// Wraps `eglGetProcAddress` for GLAD.
 pub fn getProcAddress(name: [*c]const u8) callconv(.c) ?*const fn () callconv(.c) void {
-    return c.eglGetProcAddress(name);
+    if (c.eglGetProcAddress(name)) |proc| return proc;
+    const rtld_default: ?*anyopaque = @ptrFromInt(std.math.maxInt(usize));
+    const sym = std.c.dlsym(rtld_default, std.mem.span(name));
+    return @ptrCast(@alignCast(sym));
 }
 
 pub const Error = error{

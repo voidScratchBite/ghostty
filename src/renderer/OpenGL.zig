@@ -279,14 +279,26 @@ pub fn present(
     target: Target,
     presentation_health: rendererpkg.Health,
 ) !ExportedFrame {
-    // We only export DMABUFs when the apprt can present them.
+    const can_export_dmabuf = blk: {
+        const S = struct {
+            var checked: bool = false;
+            var supported: bool = false;
+        };
+        if (!S.checked) {
+            S.checked = true;
+            if (egl.c.eglQueryString(self.device.display, egl.c.EGL_EXTENSIONS)) |exts| {
+                S.supported = std.mem.indexOf(u8, std.mem.span(exts), "EGL_MESA_image_dma_buf_export") != null;
+            }
+        }
+        break :blk S.supported;
+    };
+
+    // We only export DMABUFs when supported and the apprt can present them.
     // Otherwise, use CPU buffers.
-    if (presentation_health == .healthy) {
+    if (presentation_health == .healthy and can_export_dmabuf) {
         if (target.exportDmabuf(self.device.display, self.egl_context)) |dmabuf| {
             return .{ .dmabuf = dmabuf };
-        } else |_| {
-            log.warn("failed to export DMABUF, falling back to CPU presentation", .{});
-        }
+        } else |_| {}
     }
 
     return .{ .memory = .{
